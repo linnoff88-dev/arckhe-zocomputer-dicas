@@ -3,6 +3,10 @@
 Guia prático (e scripts prontos) para **acessar o [Zo Computer](https://zo.computer)
 via SSH** a partir da sua máquina — e usá-lo como servidor de desenvolvimento remoto.
 
+## 📖 Guia de uso
+
+Guia completo (landing + passo a passo): **https://inematds.github.io/zocomputer-dicas/guia/**
+
 > Todos os exemplos usam **placeholders** (`tsN.zocomputer.io`, `PORT`,
 > `<sua-conta>`, `YOUR_PUBLIC_KEY`). Troque pelos valores que o **seu** app Zo
 > mostrar. Nada aqui contém endereços reais.
