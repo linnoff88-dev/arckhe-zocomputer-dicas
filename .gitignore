@@ -1,0 +1,7 @@
+# nunca versionar segredos ou config local
+.env
+*.pem
+*.key
+id_*
+!*.pub
+.DS_Store
