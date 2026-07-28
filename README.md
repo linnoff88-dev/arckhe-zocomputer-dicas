@@ -128,6 +128,121 @@ Todos aceitam `-h`/sem-args e explicam o uso.
 
 ---
 
+## Básico para leigos
+
+Se você nunca mexeu com SSH, comece por aqui. Regra de ouro: **sempre saiba em qual
+máquina você está** — o mesmo comando dá respostas diferentes na sua máquina e dentro
+do Zo.
+
+### Onde eu estou? Quem eu sou?
+
+```bash
+whoami      # seu usuário (no Zo geralmente: root)
+hostname    # nome da máquina (ajuda a saber se você já entrou no Zo)
+pwd         # pasta atual
+exit        # sai da sessão SSH e volta pra sua máquina (ou Ctrl+D)
+```
+
+Dentro do Zo, o seu conteúdo fica em **`/home/workspace`** (os mesmos arquivos que
+aparecem no app Zo).
+
+### Qual é o meu IP?
+
+Existem dois IPs diferentes, e confundir os dois é o erro nº 1:
+
+```bash
+# IP interno (o que a máquina tem na rede dela) — NÃO serve pra conectar de fora
+hostname -I           # se não existir: ip addr show | grep 'inet '
+
+# IP público de SAÍDA (como a internet te vê)
+curl -s ifconfig.me; echo
+```
+
+⚠️ **No Zo, nenhum dos dois serve pra conectar.** O IP público é um *egress/NAT
+compartilhado* (a porta 22 dele é de outra máquina) e o interno não tem rota até você.
+Para entrar, use sempre o endereço do túnel: `tsN.zocomputer.io:PORT`. Veja
+"Por que não dá pra usar o IP direto".
+
+### Usuário e senha
+
+```bash
+passwd              # troca a senha do usuário atual (pede a atual e a nova)
+sudo passwd root    # troca a senha do root (se você tiver sudo)
+```
+
+⚠️ **No Zo, trocar a senha não ajuda a entrar por SSH**: o sshd está configurado com
+`PasswordAuthentication no`, ou seja, **login por senha está desligado** — só entra com
+chave. Trocar senha só serve pro `sudo` e login local.
+
+### Chaves SSH — o essencial
+
+Uma chave é um **par de arquivos** em `~/.ssh/`:
+
+| Arquivo               | O que é           | Pode compartilhar?                     |
+|-----------------------|-------------------|----------------------------------------|
+| `id_ed25519`          | chave **privada** | **NUNCA** — é a sua senha, na prática  |
+| `id_ed25519.pub`      | chave **pública** | Sim — é o que você cola no servidor    |
+
+```bash
+ls -l ~/.ssh/                     # ver quais chaves você tem
+cat ~/.ssh/id_ed25519.pub         # ver a PÚBLICA (essa você copia)
+ssh-keygen -lf ~/.ssh/id_ed25519.pub   # "fingerprint" (identidade curta da chave)
+```
+
+**Criar uma chave nova:**
+```bash
+ssh-keygen -t ed25519 -C "voce@example.com"
+# Enter          -> aceita o caminho padrão (~/.ssh/id_ed25519)
+# passphrase     -> Enter deixa sem senha; ou digite uma pra proteger a chave
+```
+
+**Autorizar uma chave no servidor** (é o `authorized_keys` — a lista de "quem pode
+entrar"), rodando **no servidor**:
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+echo 'ssh-ed25519 AAAA... voce@example.com' >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+```
+> Use `>>` (adiciona). Com `>` (um só) você **apaga** as chaves que já estavam lá.
+> Cada chave é **uma linha só** — se quebrar em duas, para de funcionar.
+
+**Remover o acesso de uma chave** (no servidor): abra `nano ~/.ssh/authorized_keys`,
+apague a linha daquela chave, salve com `Ctrl+X`, `Y`, `Enter`.
+
+**Trocar de chave** = autorize a nova (comando acima), teste que entra com ela, e só
+então apague a linha da antiga. Nunca na ordem inversa — você se tranca fora.
+
+### Permissões (a causa mais comum de "não entra")
+
+O SSH **ignora** os arquivos se estiverem "abertos demais". Os números certos:
+
+```bash
+chmod 700 ~/.ssh                    # pasta: só você
+chmod 600 ~/.ssh/authorized_keys    # lista de chaves autorizadas
+chmod 600 ~/.ssh/id_ed25519         # sua chave PRIVADA
+chmod 644 ~/.ssh/id_ed25519.pub     # a pública pode ser legível
+```
+
+### Comandos do dia a dia
+
+```bash
+ssh zo                              # conecta (com o atalho já configurado)
+ssh -v zo                           # conecta mostrando o "porquê" (para depurar)
+ssh zo 'ls /home/workspace'         # roda UM comando e volta, sem abrir sessão
+scp arquivo.txt zo:/home/workspace/ # envia um arquivo pro Zo
+scp zo:/home/workspace/log.txt .    # baixa um arquivo do Zo
+ssh-keygen -R '[tsN.zocomputer.io]:PORT'   # limpa host key antiga (aviso de "IDENTIFICATION CHANGED")
+```
+
+### Segurança em 4 regras
+
+1. **Nunca** envie/cole a chave **privada** (`id_ed25519`, sem `.pub`) em lugar nenhum.
+2. Não versione chaves em git (o `.gitignore` deste repo já bloqueia `id_*`).
+3. Senha em servidor exposto é frágil — prefira **chave** (e desligue senha, como o Zo faz).
+4. Chave com **passphrase** é mais segura; use `ssh-agent` pra não digitar toda hora.
+
+---
+
 ## Pegadinhas / avisos
 
 1. **O sshd da porta 22 NÃO persiste no boot.** Se o container reiniciar, a porta

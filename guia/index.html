@@ -106,6 +106,7 @@
     <a class="sec" href="#pre">Pré-requisitos</a>
     <a class="sec" href="#guia">Guia de uso</a>
     <a class="sec" href="#scripts">Scripts</a>
+    <a class="sec" href="#basico">Básico</a>
     <a class="sec" href="#roadmap">Notas</a>
     <button class="tgl" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">🌙</button>
     <a class="btn" href="https://github.com/inematds/zocomputer-dicas" target="_blank" rel="noopener">GitHub</a>
@@ -231,6 +232,73 @@
       <tr><td><code>zo-connect.sh</code></td><td>sua máquina</td><td>Conecta via túnel (<code>HOST PORT</code> por argumento ou env)</td></tr>
     </tbody>
   </table>
+</div></section>
+
+<section id="basico"><div class="wrap">
+  <span class="chip">Básico para leigos</span>
+  <h2>Nunca mexeu com SSH? Comece aqui</h2>
+  <p class="sub">Regra de ouro: <strong>sempre saiba em qual máquina você está</strong> — o mesmo comando dá respostas diferentes na sua máquina e dentro do Zo.</p>
+
+  <div class="grid g2">
+    <div class="card"><h3>🧍 Onde estou? Quem sou?</h3><p>Descobre usuário, máquina e pasta atual. No Zo o seu conteúdo fica em <code>/home/workspace</code>.</p><pre><span class="k">whoami</span>    <span class="c"># seu usuário (no Zo: root)</span>
+<span class="k">hostname</span>  <span class="c"># nome da máquina</span>
+<span class="k">pwd</span>       <span class="c"># pasta atual</span>
+<span class="k">exit</span>      <span class="c"># sai do SSH (ou Ctrl+D)</span></pre></div>
+
+    <div class="card"><h3>🌐 Qual é o meu IP?</h3><p>São dois IPs diferentes — confundir é o erro nº 1. <strong>No Zo nenhum dos dois serve pra conectar</strong>: use o túnel <code>tsN.zocomputer.io:PORT</code>.</p><pre><span class="c"># interno (rede da máquina)</span>
+<span class="k">hostname</span> -I
+<span class="c"># público de saída (como a internet te vê)</span>
+<span class="k">curl</span> -s <span class="s">ifconfig.me</span>; <span class="k">echo</span></pre></div>
+
+    <div class="card"><h3>🔒 Usuário e senha</h3><p>Troca a senha do usuário. <strong>No Zo isso não ajuda a entrar por SSH</strong>: login por senha está desligado (<code>PasswordAuthentication no</code>) — só entra com chave. Serve pro <code>sudo</code>.</p><pre><span class="k">passwd</span>              <span class="c"># troca a sua senha</span>
+<span class="k">sudo</span> passwd root    <span class="c"># troca a do root</span></pre></div>
+
+    <div class="card"><h3>🔑 Ver suas chaves</h3><p>A <strong>privada</strong> nunca sai da sua máquina; a <strong>pública</strong> (<code>.pub</code>) é a que você cola no servidor.</p><pre><span class="k">ls</span> -l ~/.ssh/                <span class="c"># quais chaves você tem</span>
+<span class="k">cat</span> ~/.ssh/id_ed25519.pub    <span class="c"># a PÚBLICA (copiar esta)</span>
+<span class="k">ssh-keygen</span> -lf ~/.ssh/id_ed25519.pub  <span class="c"># fingerprint</span></pre></div>
+  </div>
+
+  <h3 style="margin:34px 0 10px">Chave privada vs pública</h3>
+  <table class="tbl">
+    <thead><tr><th>Arquivo</th><th>O que é</th><th>Pode compartilhar?</th></tr></thead>
+    <tbody>
+      <tr><td><code>id_ed25519</code></td><td>chave <strong>privada</strong></td><td><strong>NUNCA</strong> — é a sua senha, na prática</td></tr>
+      <tr><td><code>id_ed25519.pub</code></td><td>chave <strong>pública</strong></td><td>Sim — é o que você cola no servidor</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid g2" style="margin-top:26px">
+    <div class="card"><h3>➕ Criar e autorizar chave</h3><p>Crie na <em>sua</em> máquina; autorize no <em>servidor</em>. Use <code>&gt;&gt;</code> (adiciona) — com <code>&gt;</code> você apaga as chaves que já estavam lá. Cada chave é <strong>uma linha só</strong>.</p><pre><span class="c"># na SUA máquina</span>
+<span class="k">ssh-keygen</span> -t ed25519 -C <span class="s">"voce@example.com"</span>
+
+<span class="c"># no SERVIDOR</span>
+<span class="k">mkdir</span> -p ~/.ssh &amp;&amp; <span class="k">chmod</span> 700 ~/.ssh
+<span class="k">echo</span> <span class="s">'ssh-ed25519 AAAA... voce@example.com'</span> &gt;&gt; ~/.ssh/authorized_keys
+<span class="k">chmod</span> 600 ~/.ssh/authorized_keys</pre></div>
+
+    <div class="card"><h3>🔄 Trocar / remover chave</h3><p>Autorize a nova, <strong>teste que entra</strong>, e só então apague a linha da antiga — nunca na ordem inversa, ou você se tranca fora.</p><pre><span class="c"># no SERVIDOR: apague a linha da chave antiga</span>
+<span class="k">nano</span> ~/.ssh/authorized_keys
+<span class="c"># salvar: Ctrl+X, Y, Enter</span></pre></div>
+
+    <div class="card"><h3>🛡️ Permissões</h3><p>A causa mais comum de "não entra": o SSH <strong>ignora</strong> arquivos abertos demais. Os números certos:</p><pre><span class="k">chmod</span> 700 ~/.ssh
+<span class="k">chmod</span> 600 ~/.ssh/authorized_keys
+<span class="k">chmod</span> 600 ~/.ssh/id_ed25519       <span class="c"># privada</span>
+<span class="k">chmod</span> 644 ~/.ssh/id_ed25519.pub   <span class="c"># pública</span></pre></div>
+
+    <div class="card"><h3>📦 Dia a dia</h3><p>Conectar, rodar um comando só, e copiar arquivos nos dois sentidos.</p><pre><span class="k">ssh</span> zo                          <span class="c"># conecta</span>
+<span class="k">ssh</span> -v zo                       <span class="c"># mostra o porquê (depurar)</span>
+<span class="k">ssh</span> zo <span class="s">'ls /home/workspace'</span>     <span class="c"># um comando e volta</span>
+<span class="k">scp</span> arquivo.txt zo:/home/workspace/  <span class="c"># envia</span>
+<span class="k">scp</span> zo:/home/workspace/log.txt .    <span class="c"># baixa</span></pre></div>
+  </div>
+
+  <h3 style="margin:34px 0 10px">Segurança em 4 regras</h3>
+  <div class="grid g4">
+    <div class="card"><h3>1️⃣ Privada nunca sai</h3><p>Jamais envie ou cole a chave privada (<code>id_ed25519</code>, sem <code>.pub</code>) em lugar nenhum.</p></div>
+    <div class="card"><h3>2️⃣ Fora do git</h3><p>Não versione chaves. O <code>.gitignore</code> deste repo já bloqueia <code>id_*</code>.</p></div>
+    <div class="card"><h3>3️⃣ Chave &gt; senha</h3><p>Senha em servidor exposto é frágil — prefira chave e desligue senha, como o Zo faz.</p></div>
+    <div class="card"><h3>4️⃣ Use passphrase</h3><p>Chave com passphrase é mais segura; use <code>ssh-agent</code> pra não digitar toda hora.</p></div>
+  </div>
 </div></section>
 
 <section id="roadmap"><div class="wrap">
