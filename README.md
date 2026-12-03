@@ -1,3 +1,5 @@
+[![arckhe-zocomputer-dicas — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/)
+
 # zocomputer-dicas
 
 Guia prático (e scripts prontos) para **acessar o [Zo Computer](https://zo.computer)
@@ -5,7 +7,7 @@ via SSH** a partir da sua máquina — e usá-lo como servidor de desenvolviment
 
 ## 📖 Guia de uso
 
-Guia completo (landing + passo a passo): **https://inematds.github.io/zocomputer-dicas/guia/**
+Guia completo (landing + passo a passo): **https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/**
 
 > Todos os exemplos usam **placeholders** (`tsN.zocomputer.io`, `PORT`,
 > `<sua-conta>`, `YOUR_PUBLIC_KEY`). Troque pelos valores que o **seu** app Zo
@@ -279,4 +281,4 @@ ssh-keygen -R '[tsN.zocomputer.io]:PORT'   # limpa host key antiga (aviso de "ID
 
 ---
 
-<sub>Projeto INEMA · guia de referência. Sem garantias — Zo é um serviço de terceiros e detalhes podem mudar.</sub>
+<sub>Projeto ARCKHÉ AI · guia de referência. Sem garantias — Zo é um serviço de terceiros e detalhes podem mudar.</sub>
