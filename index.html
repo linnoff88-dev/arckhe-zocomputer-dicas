@@ -1,11 +1,4 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>arckhe-zocomputer-dicas — ARCKHÉ AI</title>
-<link rel="icon" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/capa/favicon.ico" type="image/x-icon">
-<style>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>arckhe-zocomputer-dicas — ARCKHÉ AI</title><link rel="icon" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/capa/favicon.ico" type="image/x-icon"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Sora,'Segoe UI',system-ui,sans-serif;background:#0a0a14;color:#e8e6e0;min-height:100vh;line-height:1.6}
 .hero{background:radial-gradient(ellipse at 30% 20%,#1a1a2e 0%,#0a0a14 70%);padding:3rem 1.5rem;text-align:center;border-bottom:1px solid #26263a}
@@ -30,230 +23,66 @@ td{padding:.6rem;border:1px solid #26263a;color:#c7c2d0}
 img{max-width:100%;height:auto;border-radius:8px;margin:1rem 0}
 .rodape{text-align:center;padding:2rem;color:#6b6880;font-size:.85rem}
 .rodape a{color:#697B93}
-</style>
-</head>
-<body>
-<div class="hero"><h1>arckhe-zocomputer-dicas</h1><p>Guia prático (e scripts prontos) para acessar o [Zo Computer](https://zo.computer)</p></div>
-<div class="nav"><a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/">Início</a><a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/">Guia</a></div>
-<div class="wrap">
-<p><a href="capa/capa.png">![arckhe-zocomputer-dicas — ARCKHÉ AI</a>](https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/)</p>
-<h1>zocomputer-dicas</h1>
-<p>Guia prático (e scripts prontos) para **acessar o <a href="https://zo.computer">Zo Computer</a></p>
-<p>via SSH** a partir da sua máquina — e usá-lo como servidor de desenvolvimento remoto.</p>
-<h2>📖 Guia de uso</h2>
-<p>Guia completo (landing + passo a passo): <strong>https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/</strong></p>
-<p>> Todos os exemplos usam <strong>placeholders</strong> (<code>tsN.zocomputer.io</code>, <code>PORT</code>,</p>
-<p>> <code><sua-conta></code>, <code>YOUR_PUBLIC_KEY</code>). Troque pelos valores que o <strong>seu</strong> app Zo</p>
-<p>> mostrar. Nada aqui contém endereços reais.</p>
-<p>---</p>
-<h2>Por que não dá pra usar o IP direto</h2>
-<p>Antes de tudo, o que <strong>não</strong> funciona (pra você não perder tempo):</p>
-<ul>
-<li><strong>IP público de saída</strong> (o que aparece em <code>curl ifconfig.me</code> dentro do Zo) é um</li>
-</ul>
-<p><strong>egress/NAT compartilhado</strong>. A porta 22 dele é de outra máquina — o host key</p>
-<p>não bate com o do seu Zo, e sua chave é recusada.</p>
-<ul>
-<li><strong>IPs privados</strong> (<code>10.x</code>, <code>172.16–31.x</code>, <code>192.168.x</code>) não têm rota da sua</li>
-</ul>
-<p>máquina até o container do Zo — e ainda podem colidir com redes Docker locais.</p>
-<p>O caminho correto é expor um <strong>serviço TCP</strong> no app Zo, que cria um <strong>túnel público</strong></p>
-<p>(<code>tsN.zocomputer.io:PORT</code>) até a porta 22 do container.</p>
-<p>---</p>
-<h2>Passo a passo</h2>
-<h3>1. Gere/tenha uma chave SSH na sua máquina</h3>
-<pre>
+</style></head><body><div class="hero"><h1>arckhe-zocomputer-dicas</h1><p>Guia prático (e scripts prontos) para acessar o [Zo Computer](https://zo.computer)</p></div><div class="nav"><a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/">Início</a><a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/">Guia</a></div><div class="wrap"><p><a href="capa/capa.png">![arckhe-zocomputer-dicas — ARCKHÉ AI</a>](https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/)</p><h1>zocomputer-dicas</h1><p>Guia prático (e scripts prontos) para **acessar o <a href="https://zo.computer">Zo Computer</a></p><p>via SSH** a partir da sua máquina — e usá-lo como servidor de desenvolvimento remoto.</p><h2>📖 Guia de uso</h2><p>Guia completo (landing + passo a passo): <strong>https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/</strong></p><p>> Todos os exemplos usam <strong>placeholders</strong> (<code>tsN.zocomputer.io</code>, <code>PORT</code>,</p><p>><code><sua-conta></code>, <code>YOUR_PUBLIC_KEY</code>). Troque pelos valores que o <strong>seu</strong> app Zo</p><p>> mostrar. Nada aqui contém endereços reais.</p><p>---</p><h2>Por que não dá pra usar o IP direto</h2><p>Antes de tudo, o que <strong>não</strong> funciona (pra você não perder tempo):</p><ul><li><strong>IP público de saída</strong> (o que aparece em <code>curl ifconfig.me</code> dentro do Zo) é um</li></ul><p><strong>egress/NAT compartilhado</strong>. A porta 22 dele é de outra máquina — o host key</p><p>não bate com o do seu Zo, e sua chave é recusada.</p><ul><li><strong>IPs privados</strong> (<code>10.x</code>, <code>172.16–31.x</code>, <code>192.168.x</code>) não têm rota da sua</li></ul><p>máquina até o container do Zo — e ainda podem colidir com redes Docker locais.</p><p>O caminho correto é expor um <strong>serviço TCP</strong> no app Zo, que cria um <strong>túnel público</strong></p><p>(<code>tsN.zocomputer.io:PORT</code>) até a porta 22 do container.</p><p>---</p><h2>Passo a passo</h2><h3>1. Gere/tenha uma chave SSH na sua máquina</h3><pre>
 # só se ainda não tiver uma
 ssh-keygen -t ed25519 -C &quot;voce@example.com&quot;
 cat ~/.ssh/id_ed25519.pub   # esta é a sua CHAVE PÚBLICA
-</pre>
-<h3>2. Autorize a chave dentro do Zo</h3>
-<p>Abra o <strong>Terminal</strong> no app Zo e rode (<code>scripts/zo-add-key.sh</code> faz isso):</p>
-<pre>
+</pre><h3>2. Autorize a chave dentro do Zo</h3><p>Abra o <strong>Terminal</strong> no app Zo e rode (<code>scripts/zo-add-key.sh</code> faz isso):</p><pre>
 mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh
 echo &#x27;ssh-ed25519 YOUR_PUBLIC_KEY voce@example.com&#x27; &gt;&gt; ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
-</pre>
-<p>O sshd do Zo usa <code>PermitRootLogin without-password</code> + <code>PasswordAuthentication no</code></p>
-<p>→ <strong>só entra com chave</strong>, senha não funciona.</p>
-<h3>3. Suba o sshd na porta 22 (dentro do Zo)</h3>
-<p>O container <strong>não</strong> sobe o sshd na porta 22 sozinho. Sem isso o túnel conecta mas</p>
-<p>cai sem banner (<code>kex_exchange_identification: Connection closed</code>).</p>
-<p>Rode dentro do Zo (<code>scripts/zo-sshd-up.sh</code>):</p>
-<pre>
+</pre><p>O sshd do Zo usa <code>PermitRootLogin without-password</code> + <code>PasswordAuthentication no</code></p><p>→ <strong>só entra com chave</strong>, senha não funciona.</p><h3>3. Suba o sshd na porta 22 (dentro do Zo)</h3><p>O container <strong>não</strong> sobe o sshd na porta 22 sozinho. Sem isso o túnel conecta mas</p><p>cai sem banner (<code>kex_exchange_identification: Connection closed</code>).</p><p>Rode dentro do Zo (<code>scripts/zo-sshd-up.sh</code>):</p><pre>
 sudo mkdir -p /run/sshd
 sudo service ssh start
 sleep 1
 grep -q &#x27;:0016 &#x27; /proc/net/tcp &amp;&amp; echo &quot;22 ESCUTANDO&quot; || echo &quot;22 VAZIA&quot;
-</pre>
-<p>> <code>:0016</code> = porta 22 em hex no <code>/proc/net/tcp</code>. Em muitos containers <code>ss</code> e</p>
-<p>> <code>netstat</code> não existem — por isso usamos <code>/proc/net/tcp</code>.</p>
-<h3>4. Crie o serviço TCP no app Zo (o túnel)</h3>
-<p>No app Zo → aba <strong>Sites</strong> → <strong>New Service</strong>:</p>
-<table>
-<tr><th>Campo</th><th>Valor</th></tr>
-<tr><th>Visibilidade</th><th>**Public**</th></tr>
-<tr><th>Label</th><th>`ssh`</th></tr>
-<tr><th>Type</th><th>**TCP** (não HTTP — SSH não é HTTP)</th></tr>
-<tr><th>Local port</th><th>`22`</th></tr>
-<tr><th>Entrypoint</th><th>`sleep infinity` *(obrigatório p/ liberar Create)*</th></tr>
-<tr><th>Working directory</th><th>*(vazio)*</th></tr>
-</table>
-<p>Clique <strong>Create</strong>. O Zo devolve um endereço TCP público no formato</p>
-<p><code>tsN.zocomputer.io:PORT</code> — <strong>é esse o endereço de conexão</strong>.</p>
-<p>> O <code>Entrypoint</code> é só um processo-fantasma pra satisfazer o formulário; quem</p>
-<p>> atende de fato na porta 22 é o sshd que você subiu no passo 3.</p>
-<h3>5. Conecte da sua máquina</h3>
-<pre>
+</pre><p>><code>:0016</code> = porta 22 em hex no <code>/proc/net/tcp</code>. Em muitos containers <code>ss</code> e</p><p>><code>netstat</code> não existem — por isso usamos <code>/proc/net/tcp</code>.</p><h3>4. Crie o serviço TCP no app Zo (o túnel)</h3><p>No app Zo → aba <strong>Sites</strong> → <strong>New Service</strong>:</p><table><tr><th>Campo</th><th>Valor</th></tr><tr><th>Visibilidade</th><th>**Public**</th></tr><tr><th>Label</th><th>`ssh`</th></tr><tr><th>Type</th><th>**TCP** (não HTTP — SSH não é HTTP)</th></tr><tr><th>Local port</th><th>`22`</th></tr><tr><th>Entrypoint</th><th>`sleep infinity` *(obrigatório p/ liberar Create)*</th></tr><tr><th>Working directory</th><th>*(vazio)*</th></tr></table><p>Clique <strong>Create</strong>. O Zo devolve um endereço TCP público no formato</p><p><code>tsN.zocomputer.io:PORT</code> — <strong>é esse o endereço de conexão</strong>.</p><p>> O <code>Entrypoint</code> é só um processo-fantasma pra satisfazer o formulário; quem</p><p>> atende de fato na porta 22 é o sshd que você subiu no passo 3.</p><h3>5. Conecte da sua máquina</h3><pre>
 ssh -i ~/.ssh/id_ed25519 -p PORT root@tsN.zocomputer.io
-</pre>
-<p>Workspace (os arquivos que aparecem no app Zo): <strong><code>/home/workspace</code></strong>.</p>
-<h3>6. (Opcional) Atalho `ssh zo`</h3>
-<p>Rode <code>scripts/zo-ssh-config.sh tsN.zocomputer.io PORT</code> na sua máquina, ou adicione</p>
-<p>à mão em <code>~/.ssh/config</code>:</p>
-<pre>
+</pre><p>Workspace (os arquivos que aparecem no app Zo): <strong><code>/home/workspace</code></strong>.</p><h3>6. (Opcional) Atalho `ssh zo`</h3><p>Rode <code>scripts/zo-ssh-config.sh tsN.zocomputer.io PORT</code> na sua máquina, ou adicione</p><p>à mão em <code>~/.ssh/config</code>:</p><pre>
 Host zo
-   HostName tsN.zocomputer.io
-   Port PORT
-   User root
-   ServerAliveInterval 30
-   ServerAliveCountMax 3
-   IdentityFile ~/.ssh/id_ed25519
-   IdentitiesOnly yes
-</pre>
-<p>Depois é só <code>ssh zo</code>.</p>
-<p>---</p>
-<h2>Scripts prontos</h2>
-<table>
-<tr><th>Script</th><th>Onde roda</th><th>O que faz</th></tr>
-<tr><th>`scripts/zo-add-key.sh`</th><th>**dentro do Zo**</th><th>Autoriza uma chave pública no `authorized_keys`</th></tr>
-<tr><th>`scripts/zo-sshd-up.sh`</th><th>**dentro do Zo**</th><th>Sobe o sshd na porta 22 e confirma que está escutando</th></tr>
-<tr><th>`scripts/zo-sshd-autostart.sh`</th><th>**dentro do Zo**</th><th>Deixa o sshd subindo automático (best-effort, ver ressalva)</th></tr>
-<tr><th>`scripts/zo-ssh-config.sh`</th><th>sua máquina</th><th>Grava o atalho `Host zo` no seu `~/.ssh/config`</th></tr>
-<tr><th>`scripts/zo-connect.sh`</th><th>sua máquina</th><th>Conecta via túnel (`HOST PORT` por argumento ou env)</th></tr>
-</table>
-<p>Todos aceitam <code>-h</code>/sem-args e explicam o uso.</p>
-<p>---</p>
-<h2>Básico para leigos</h2>
-<p>Se você nunca mexeu com SSH, comece por aqui. Regra de ouro: **sempre saiba em qual</p>
-<p>máquina você está** — o mesmo comando dá respostas diferentes na sua máquina e dentro</p>
-<p>do Zo.</p>
-<h3>Onde eu estou? Quem eu sou?</h3>
-<pre>
+HostName tsN.zocomputer.io
+Port PORT
+User root
+ServerAliveInterval 30
+ServerAliveCountMax 3
+IdentityFile ~/.ssh/id_ed25519
+IdentitiesOnly yes
+</pre><p>Depois é só <code>ssh zo</code>.</p><p>---</p><h2>Scripts prontos</h2><table><tr><th>Script</th><th>Onde roda</th><th>O que faz</th></tr><tr><th>`scripts/zo-add-key.sh`</th><th>**dentro do Zo**</th><th>Autoriza uma chave pública no `authorized_keys`</th></tr><tr><th>`scripts/zo-sshd-up.sh`</th><th>**dentro do Zo**</th><th>Sobe o sshd na porta 22 e confirma que está escutando</th></tr><tr><th>`scripts/zo-sshd-autostart.sh`</th><th>**dentro do Zo**</th><th>Deixa o sshd subindo automático (best-effort, ver ressalva)</th></tr><tr><th>`scripts/zo-ssh-config.sh`</th><th>sua máquina</th><th>Grava o atalho `Host zo` no seu `~/.ssh/config`</th></tr><tr><th>`scripts/zo-connect.sh`</th><th>sua máquina</th><th>Conecta via túnel (`HOST PORT` por argumento ou env)</th></tr></table><p>Todos aceitam <code>-h</code>/sem-args e explicam o uso.</p><p>---</p><h2>Básico para leigos</h2><p>Se você nunca mexeu com SSH, comece por aqui. Regra de ouro: **sempre saiba em qual</p><p>máquina você está** — o mesmo comando dá respostas diferentes na sua máquina e dentro</p><p>do Zo.</p><h3>Onde eu estou? Quem eu sou?</h3><pre>
 whoami      # seu usuário (no Zo geralmente: root)
 hostname    # nome da máquina (ajuda a saber se você já entrou no Zo)
 pwd         # pasta atual
 exit        # sai da sessão SSH e volta pra sua máquina (ou Ctrl+D)
-</pre>
-<p>Dentro do Zo, o seu conteúdo fica em <strong><code>/home/workspace</code></strong> (os mesmos arquivos que</p>
-<p>aparecem no app Zo).</p>
-<h3>Qual é o meu IP?</h3>
-<p>Existem dois IPs diferentes, e confundir os dois é o erro nº 1:</p>
-<pre>
+</pre><p>Dentro do Zo, o seu conteúdo fica em <strong><code>/home/workspace</code></strong> (os mesmos arquivos que</p><p>aparecem no app Zo).</p><h3>Qual é o meu IP?</h3><p>Existem dois IPs diferentes, e confundir os dois é o erro nº 1:</p><pre>
 # IP interno (o que a máquina tem na rede dela) — NÃO serve pra conectar de fora
 hostname -I           # se não existir: ip addr show | grep &#x27;inet &#x27;
 
 # IP público de SAÍDA (como a internet te vê)
 curl -s ifconfig.me; echo
-</pre>
-<p>⚠️ <strong>No Zo, nenhum dos dois serve pra conectar.</strong> O IP público é um *egress/NAT</p>
-<p>compartilhado* (a porta 22 dele é de outra máquina) e o interno não tem rota até você.</p>
-<p>Para entrar, use sempre o endereço do túnel: <code>tsN.zocomputer.io:PORT</code>. Veja</p>
-<p>"Por que não dá pra usar o IP direto".</p>
-<h3>Usuário e senha</h3>
-<pre>
+</pre><p>⚠️ <strong>No Zo, nenhum dos dois serve pra conectar.</strong> O IP público é um *egress/NAT</p><p>compartilhado* (a porta 22 dele é de outra máquina) e o interno não tem rota até você.</p><p>Para entrar, use sempre o endereço do túnel: <code>tsN.zocomputer.io:PORT</code>. Veja</p><p>"Por que não dá pra usar o IP direto".</p><h3>Usuário e senha</h3><pre>
 passwd              # troca a senha do usuário atual (pede a atual e a nova)
 sudo passwd root    # troca a senha do root (se você tiver sudo)
-</pre>
-<p>⚠️ <strong>No Zo, trocar a senha não ajuda a entrar por SSH</strong>: o sshd está configurado com</p>
-<p><code>PasswordAuthentication no</code>, ou seja, <strong>login por senha está desligado</strong> — só entra com</p>
-<p>chave. Trocar senha só serve pro <code>sudo</code> e login local.</p>
-<h3>Chaves SSH — o essencial</h3>
-<p>Uma chave é um <strong>par de arquivos</strong> em <code>~/.ssh/</code>:</p>
-<table>
-<tr><th>Arquivo</th><th>O que é</th><th>Pode compartilhar?</th></tr>
-<tr><th>`id_ed25519`</th><th>chave **privada**</th><th>**NUNCA** — é a sua senha, na prática</th></tr>
-<tr><th>`id_ed25519.pub`</th><th>chave **pública**</th><th>Sim — é o que você cola no servidor</th></tr>
-</table>
-<pre>
+</pre><p>⚠️ <strong>No Zo, trocar a senha não ajuda a entrar por SSH</strong>: o sshd está configurado com</p><p><code>PasswordAuthentication no</code>, ou seja, <strong>login por senha está desligado</strong> — só entra com</p><p>chave. Trocar senha só serve pro <code>sudo</code> e login local.</p><h3>Chaves SSH — o essencial</h3><p>Uma chave é um <strong>par de arquivos</strong> em <code>~/.ssh/</code>:</p><table><tr><th>Arquivo</th><th>O que é</th><th>Pode compartilhar?</th></tr><tr><th>`id_ed25519`</th><th>chave **privada**</th><th>**NUNCA** — é a sua senha, na prática</th></tr><tr><th>`id_ed25519.pub`</th><th>chave **pública**</th><th>Sim — é o que você cola no servidor</th></tr></table><pre>
 ls -l ~/.ssh/                     # ver quais chaves você tem
 cat ~/.ssh/id_ed25519.pub         # ver a PÚBLICA (essa você copia)
 ssh-keygen -lf ~/.ssh/id_ed25519.pub   # &quot;fingerprint&quot; (identidade curta da chave)
-</pre>
-<p><strong>Criar uma chave nova:</strong></p>
-<pre>
+</pre><p><strong>Criar uma chave nova:</strong></p><pre>
 ssh-keygen -t ed25519 -C &quot;voce@example.com&quot;
 # Enter          -&gt; aceita o caminho padrão (~/.ssh/id_ed25519)
 # passphrase     -&gt; Enter deixa sem senha; ou digite uma pra proteger a chave
-</pre>
-<p><strong>Autorizar uma chave no servidor</strong> (é o <code>authorized_keys</code> — a lista de "quem pode</p>
-<p>entrar"), rodando <strong>no servidor</strong>:</p>
-<pre>
+</pre><p><strong>Autorizar uma chave no servidor</strong> (é o <code>authorized_keys</code> — a lista de "quem pode</p><p>entrar"), rodando <strong>no servidor</strong>:</p><pre>
 mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh
 echo &#x27;ssh-ed25519 AAAA... voce@example.com&#x27; &gt;&gt; ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
-</pre>
-<p>> Use <code>>></code> (adiciona). Com <code>></code> (um só) você <strong>apaga</strong> as chaves que já estavam lá.</p>
-<p>> Cada chave é <strong>uma linha só</strong> — se quebrar em duas, para de funcionar.</p>
-<p><strong>Remover o acesso de uma chave</strong> (no servidor): abra <code>nano ~/.ssh/authorized_keys</code>,</p>
-<p>apague a linha daquela chave, salve com <code>Ctrl+X</code>, <code>Y</code>, <code>Enter</code>.</p>
-<p><strong>Trocar de chave</strong> = autorize a nova (comando acima), teste que entra com ela, e só</p>
-<p>então apague a linha da antiga. Nunca na ordem inversa — você se tranca fora.</p>
-<h3>Permissões (a causa mais comum de &quot;não entra&quot;)</h3>
-<p>O SSH <strong>ignora</strong> os arquivos se estiverem "abertos demais". Os números certos:</p>
-<pre>
+</pre><p>> Use <code>>></code> (adiciona). Com <code>></code> (um só) você <strong>apaga</strong> as chaves que já estavam lá.</p><p>> Cada chave é <strong>uma linha só</strong> — se quebrar em duas, para de funcionar.</p><p><strong>Remover o acesso de uma chave</strong> (no servidor): abra <code>nano ~/.ssh/authorized_keys</code>,</p><p>apague a linha daquela chave, salve com <code>Ctrl+X</code>, <code>Y</code>, <code>Enter</code>.</p><p><strong>Trocar de chave</strong> = autorize a nova (comando acima), teste que entra com ela, e só</p><p>então apague a linha da antiga. Nunca na ordem inversa — você se tranca fora.</p><h3>Permissões (a causa mais comum de &quot;não entra&quot;)</h3><p>O SSH <strong>ignora</strong> os arquivos se estiverem "abertos demais". Os números certos:</p><pre>
 chmod 700 ~/.ssh                    # pasta: só você
 chmod 600 ~/.ssh/authorized_keys    # lista de chaves autorizadas
 chmod 600 ~/.ssh/id_ed25519         # sua chave PRIVADA
 chmod 644 ~/.ssh/id_ed25519.pub     # a pública pode ser legível
-</pre>
-<h3>Comandos do dia a dia</h3>
-<pre>
+</pre><h3>Comandos do dia a dia</h3><pre>
 ssh zo                              # conecta (com o atalho já configurado)
 ssh -v zo                           # conecta mostrando o &quot;porquê&quot; (para depurar)
 ssh zo &#x27;ls /home/workspace&#x27;         # roda UM comando e volta, sem abrir sessão
 scp arquivo.txt zo:/home/workspace/ # envia um arquivo pro Zo
 scp zo:/home/workspace/log.txt .    # baixa um arquivo do Zo
 ssh-keygen -R &#x27;[tsN.zocomputer.io]:PORT&#x27;   # limpa host key antiga (aviso de &quot;IDENTIFICATION CHANGED&quot;)
-</pre>
-<h3>Segurança em 4 regras</h3>
-<p>1. <strong>Nunca</strong> envie/cole a chave <strong>privada</strong> (<code>id_ed25519</code>, sem <code>.pub</code>) em lugar nenhum.</p>
-<p>2. Não versione chaves em git (o <code>.gitignore</code> deste repo já bloqueia <code>id_*</code>).</p>
-<p>3. Senha em servidor exposto é frágil — prefira <strong>chave</strong> (e desligue senha, como o Zo faz).</p>
-<p>4. Chave com <strong>passphrase</strong> é mais segura; use <code>ssh-agent</code> pra não digitar toda hora.</p>
-<p>---</p>
-<h2>Pegadinhas / avisos</h2>
-<p>1. <strong>O sshd da porta 22 NÃO persiste no boot.</strong> Se o container reiniciar, a porta</p>
-<p>22 fica vazia e o SSH para até rodar <code>zo-sshd-up.sh</code> de novo.</p>
-<p><code>zo-sshd-autostart.sh</code> tenta mitigar, mas containers efêmeros podem ignorar.</p>
-<p>2. <strong>Host/porta do túnel podem mudar.</strong> Se o serviço TCP for recriado, o Zo pode</p>
-<p>dar outra porta — atualize <code>HostName</code>/<code>Port</code> no <code>~/.ssh/config</code>.</p>
-<p>3. <strong>Serviço Public</strong> é alcançável por qualquer um que descubra <code>host:porta</code>, mas</p>
-<p>como senha está desligada e só a chave entra, na prática está protegido. Dá pra</p>
-<p>trocar pra <strong>Private</strong> no app Zo se quiser fechar mais.</p>
-<p>4. <strong>O Zo pode já ter um sshd próprio</strong> numa porta alternativa (ex.: <code>2288</code>), com</p>
-<p><code>AuthorizedKeysFile</code> apontando pra um caminho gerenciado (ex.:</p>
-<p><code>/__substrate/.ssh/authorized_keys</code>). É um caminho "oficial" alternativo — mas o</p>
-<p>fluxo deste guia (serviço TCP → porta 22 com a sua chave) é autossuficiente.</p>
-<p>---</p>
-<h2>Diagnóstico rápido</h2>
-<table>
-<tr><th>Sintoma</th><th>Causa provável</th><th>Fix</th></tr>
-<tr><th>`Connection closed by ... port PORT` (sem banner)</th><th>sshd não está na porta 22 no container</th><th>rodar `zo-sshd-up.sh` **dentro do Zo**</th></tr>
-<tr><th>`Permission denied (publickey)`</th><th>chave não autorizada / caminho errado</th><th>rodar `zo-add-key.sh`; conferir `~/.ssh`</th></tr>
-<tr><th>`No route to host` / `Connection timed out` num IP</th><th>tentou IP direto (egress/privado)</th><th>usar o túnel `tsN.zocomputer.io:PORT`</th></tr>
-<tr><th>host key mudou / warning `REMOTE HOST IDENTIFICATION`</th><th>serviço recriado / outra máquina</th><th>`ssh-keygen -R &quot;[tsN.zocomputer.io]:PORT&quot;`</th></tr>
-</table>
-<p>---</p>
-<h2>Referências</h2>
-<ul>
-<li>Doc oficial — SSH into Zo: <https://docs.zocomputer.com/ssh-zo></li>
-<li>Doc oficial — Zo controla sua máquina (caminho inverso): <https://docs.zocomputer.com/ssh-computer></li>
-<li>Conectar IDE remoto (Cursor/VS Code): <https://www.zo.computer/tutorials/how-to-connect-your-ide-to-a-remote-server></li>
-</ul>
-<p>---</p>
-<p><sub>Projeto ARCKHÉ AI · guia de referência. Sem garantias — Zo é um serviço de terceiros e detalhes podem mudar.</sub></p>
-</div>
-<div class="rodape">ARCKHÉ AI · <a href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas">arckhe-zocomputer-dicas</a></div>
-</body>
-</html>
+</pre><h3>Segurança em 4 regras</h3><p>1. <strong>Nunca</strong> envie/cole a chave <strong>privada</strong> (<code>id_ed25519</code>, sem <code>.pub</code>) em lugar nenhum.</p><p>2. Não versione chaves em git (o <code>.gitignore</code> deste repo já bloqueia <code>id_*</code>).</p><p>3. Senha em servidor exposto é frágil — prefira <strong>chave</strong> (e desligue senha, como o Zo faz).</p><p>4. Chave com <strong>passphrase</strong> é mais segura; use <code>ssh-agent</code> pra não digitar toda hora.</p><p>---</p><h2>Pegadinhas / avisos</h2><p>1. <strong>O sshd da porta 22 NÃO persiste no boot.</strong> Se o container reiniciar, a porta</p><p>22 fica vazia e o SSH para até rodar <code>zo-sshd-up.sh</code> de novo.</p><p><code>zo-sshd-autostart.sh</code> tenta mitigar, mas containers efêmeros podem ignorar.</p><p>2. <strong>Host/porta do túnel podem mudar.</strong> Se o serviço TCP for recriado, o Zo pode</p><p>dar outra porta — atualize <code>HostName</code>/<code>Port</code> no <code>~/.ssh/config</code>.</p><p>3. <strong>Serviço Public</strong> é alcançável por qualquer um que descubra <code>host:porta</code>, mas</p><p>como senha está desligada e só a chave entra, na prática está protegido. Dá pra</p><p>trocar pra <strong>Private</strong> no app Zo se quiser fechar mais.</p><p>4. <strong>O Zo pode já ter um sshd próprio</strong> numa porta alternativa (ex.: <code>2288</code>), com</p><p><code>AuthorizedKeysFile</code> apontando pra um caminho gerenciado (ex.:</p><p><code>/__substrate/.ssh/authorized_keys</code>). É um caminho "oficial" alternativo — mas o</p><p>fluxo deste guia (serviço TCP → porta 22 com a sua chave) é autossuficiente.</p><p>---</p><h2>Diagnóstico rápido</h2><table><tr><th>Sintoma</th><th>Causa provável</th><th>Fix</th></tr><tr><th>`Connection closed by ... port PORT` (sem banner)</th><th>sshd não está na porta 22 no container</th><th>rodar `zo-sshd-up.sh` **dentro do Zo**</th></tr><tr><th>`Permission denied (publickey)`</th><th>chave não autorizada / caminho errado</th><th>rodar `zo-add-key.sh`; conferir `~/.ssh`</th></tr><tr><th>`No route to host` / `Connection timed out` num IP</th><th>tentou IP direto (egress/privado)</th><th>usar o túnel `tsN.zocomputer.io:PORT`</th></tr><tr><th>host key mudou / warning `REMOTE HOST IDENTIFICATION`</th><th>serviço recriado / outra máquina</th><th>`ssh-keygen -R &quot;[tsN.zocomputer.io]:PORT&quot;`</th></tr></table><p>---</p><h2>Referências</h2><ul><li>Doc oficial — SSH into Zo: <https://docs.zocomputer.com/ssh-zo></li><li>Doc oficial — Zo controla sua máquina (caminho inverso): <https://docs.zocomputer.com/ssh-computer></li><li>Conectar IDE remoto (Cursor/VS Code): <https://www.zo.computer/tutorials/how-to-connect-your-ide-to-a-remote-server></li></ul><p>---</p><p><sub>Projeto ARCKHÉ AI · guia de referência. Sem garantias — Zo é um serviço de terceiros e detalhes podem mudar.</sub></p></div><div class="rodape">ARCKHÉ AI · <a href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas">arckhe-zocomputer-dicas</a></div></body></html>

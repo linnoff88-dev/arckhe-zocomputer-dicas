@@ -1,213 +1,10 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zocomputer-dicas — Acessar o Zo Computer via SSH</title>
-<meta name="description" content="Guia prático e scripts prontos para acessar o Zo Computer via SSH: por que o IP direto não funciona, como expor um serviço TCP (túnel), autorizar a chave e subir o sshd na porta 22.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0a0a14; --bg2:#14141f; --card:#1a1a2e; --line:#26263a;
-    --txt:#e8e6e0; --mut:#9a97a8; --amb:#6C67BD; --amb2:#aa85b1; --sky:#697B93; --pro:#cbd5e1;
-    color-scheme:dark;
-  }
-  body.light{
-    --bg:#0a0a14; --bg2:#14141f; --card:#ffffff; --line:#e1e3ea;
-    --txt:#1a1a22; --mut:#5b5b68; --amb:#6C67BD; --amb2:#6C67BD; --sky:#697B93; --pro:#b45309;
-    color-scheme:light;
-  }
-  body.light .hero .glow{opacity:.5}
-  body.light pre{background:#0e0e14;color:#d6d6e0}
-  body.light pre .c{color:#8a8a98}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  h1,h2,h3{font-family:Sora,sans-serif;line-height:1.15;margin:0}
-  a{color:var(--amb);text-decoration:none}
-  code,pre{font-family:"JetBrains Mono",monospace}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
-  .mut{color:var(--mut)} .amb{color:var(--amb)}
-  .chip{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amb);font-weight:600;font-family:Sora}
-  nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(12,12,16,.78);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;gap:22px;height:60px}
-  nav .brand{display:flex;align-items:center;gap:8px;font-family:Sora;font-weight:800;letter-spacing:-.02em;color:var(--amb)}
-  nav .brand .emoji{font-size:1.25rem}
-  nav .sep{color:var(--mut);opacity:.45}
-  nav .arckhe{color:var(--sky);font-weight:600;font-size:.88rem;font-family:Sora}
-  nav .arckhe:hover{filter:brightness(1.15)}
-  nav .pro{color:var(--pro);font-weight:600;font-size:.88rem;font-family:Sora}
-  nav .pro:hover{filter:brightness(1.15)}
-  nav .clubpro{display:inline-flex;align-items:center;gap:6px}
-  nav .links{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:.92rem}
-  nav .links a.sec{color:var(--mut)} nav .links a.sec:hover{color:var(--txt)}
-  .tgl{background:var(--bg2);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}
-  .tgl:hover{border-color:var(--amb)}
-  .btn{display:inline-block;background:var(--amb);color:#0a0a14;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}
-  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
-  @media(max-width:760px){nav .links a.sec{display:none}}
-  .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-  .hero .glow{position:absolute;inset:-40% -20% auto auto;width:70%;height:600px;background:radial-gradient(closest-side,rgba(226,162,59,.22),transparent 70%);pointer-events:none}
-  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:74px 22px}
-  .hero h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;letter-spacing:-.025em}
-  .hero p.lead{font-size:1.18rem;color:var(--mut);margin:1.1em 0 1.6em;max-width:38ch}
-  .hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-  .hero figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000}
-  .hero figure img{width:100%;display:block}
-  @media(max-width:780px){.hero .wrap{grid-template-columns:1fr;padding:48px 22px}}
-  section{padding:62px 0;border-bottom:1px solid var(--line)}
-  section h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.02em}
-  section .sub{color:var(--mut);margin:.6em 0 2em;max-width:62ch}
-  .grid{display:grid;gap:16px}
-  .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
-  @media(max-width:820px){.g3,.g4{grid-template-columns:1fr 1fr}}
-  @media(max-width:540px){.g2,.g3,.g4{grid-template-columns:1fr}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  .card h3{font-size:1.05rem;margin-bottom:.4em}
-  .card p{color:var(--mut);font-size:.92rem;margin:0}
-  .num{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:8px;background:rgba(226,162,59,.14);color:var(--amb);font-family:Sora;font-weight:800;font-size:.9rem;margin-bottom:.7em}
-  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
-  .flow span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:.45em .9em;font-size:.85rem;font-family:Sora;font-weight:600}
-  .flow .arr{color:var(--amb);border:none;background:none;padding:0 .1em}
-  pre{background:#0a0a0e;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-size:.86rem;line-height:1.6;color:#d6d6e0}
-  pre .c{color:#6f6f7c} pre .k{color:var(--amb2)} pre .s{color:#9ece6a}
-  .step{display:grid;grid-template-columns:46px 1fr;gap:16px;margin-bottom:26px}
-  .step .b{width:46px;height:46px;border-radius:12px;background:var(--amb);color:#0a0a14;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
-  .step h3{font-size:1.12rem;margin-bottom:.3em}
-  .step p{color:var(--mut);margin:.2em 0 .7em}
-  table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
-  table.tbl th,table.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-  table.tbl th{font-family:Sora;color:var(--amb);font-weight:600}
-  table.tbl td code{background:var(--bg2);padding:.1em .4em;border-radius:6px;font-size:.85em}
-  .phase{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
-  .phase:last-child{border:none}
-  .phase .tag{flex:0 0 130px;font-family:Sora;font-weight:800;color:var(--amb)}
-  .phase .d strong{display:block;margin-bottom:.2em}
-  .phase .d span{color:var(--mut);font-size:.92rem}
-  footer{padding:46px 0;text-align:center;color:var(--mut);font-size:.9rem}
-  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}
-</style>
-</head>
-<body>
-
-<nav><div class="wrap">
-  <a class="brand" href="#top"><span class="emoji">🔑</span> zocomputer-dicas</a>
-  <span class="sep">|</span>
-  <span class="clubpro">
-    <a class="arckhe" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas" target="_blank" rel="noopener">ARCKHÉ AI</a>
-    <span class="sep">-</span>
-    <a class="pro" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas" target="_blank" rel="noopener">PRO</a>
-  </span>
-  <div class="links">
-    <a class="sec" href="#oque">O que é</a>
-    <a class="sec" href="#fluxo">Como funciona</a>
-    <a class="sec" href="#pre">Pré-requisitos</a>
-    <a class="sec" href="#guia">Guia de uso</a>
-    <a class="sec" href="#scripts">Scripts</a>
-    <a class="sec" href="#basico">Básico</a>
-    <a class="sec" href="#roadmap">Notas</a>
-    <button class="tgl" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">🌙</button>
-    <a class="btn" href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas" target="_blank" rel="noopener">GitHub</a>
-  </div>
-</div></nav>
-
-<header class="hero" id="top">
-  <div class="glow"></div>
-  <div class="wrap">
-    <div>
-      <span class="chip">Ferramentas · SSH · Zo Computer</span>
-      <h1>Acessar o <span class="amb">Zo Computer</span> via SSH</h1>
-      <p class="lead">O IP direto não funciona — e tem um motivo. Este guia mostra o caminho certo (túnel TCP + chave + sshd na porta 22) e traz os scripts prontos.</p>
-      <div class="cta">
-        <a class="btn" href="#guia">Começar o guia</a>
-        <a class="btn ghost" href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas" target="_blank" rel="noopener">Ver no GitHub</a>
-      </div>
-    </div>
-    <figure><img src="assets/hero.png" alt="Capa do projeto zocomputer-dicas"></figure>
-  </div>
-</header>
-
-<section id="oque"><div class="wrap">
-  <span class="chip">O que é</span>
-  <h2>Um guia direto + scripts prontos</h2>
-  <p class="sub">O <a href="https://zo.computer" target="_blank" rel="noopener">Zo Computer</a> roda num container e não é alcançável por IP. Este repo documenta como abrir um túnel SSH até ele e usar o Zo como servidor de desenvolvimento remoto — sem tentativa e erro.</p>
-  <div class="grid g3">
-    <div class="card"><h3>🧭 Explica o "porquê"</h3><p>Por que o IP público (egress) e IPs privados nunca funcionam — com a prova pelos host keys, pra você não perder tempo tentando.</p></div>
-    <div class="card"><h3>🔑 Caminho certo</h3><p>Expor um serviço TCP no app Zo (túnel <code>tsN.zocomputer.io:PORT</code>), autorizar a chave e subir o sshd na porta 22.</p></div>
-    <div class="card"><h3>⚙️ Scripts prontos</h3><p>Cinco scripts copiáveis: autorizar chave, subir sshd, autostart, gravar o atalho <code>ssh zo</code> e conectar.</p></div>
-  </div>
-</div></section>
-
-<section id="fluxo"><div class="wrap">
-  <span class="chip">Como funciona</span>
-  <h2>Do container ao <code>ssh zo</code></h2>
-  <p class="sub">O Zo não expõe a porta 22 direto. Você sobe o sshd dentro dele, cria um serviço TCP que faz o túnel público, autoriza sua chave — e conecta pelo endereço do túnel.</p>
-  <div class="flow">
-    <span>Chave na sua máquina</span><span class="arr">→</span>
-    <span>Autorizar chave no Zo</span><span class="arr">→</span>
-    <span>sshd na porta 22</span><span class="arr">→</span>
-    <span>Serviço TCP (túnel)</span><span class="arr">→</span>
-    <span>ssh zo</span>
-  </div>
-</div></section>
-
-<section id="pre"><div class="wrap">
-  <span class="chip">Pré-requisitos</span>
-  <h2>O que você precisa</h2>
-  <p class="sub">Uma conta no Zo Computer (com acesso ao Terminal e à aba Sites) e uma chave SSH na sua máquina. Nada além disso.</p>
-  <div class="grid g2">
-    <div class="card"><h3>Chave SSH na sua máquina</h3><p>Se ainda não tiver, gere uma ed25519.</p><pre><span class="c"># gera a chave (se não tiver)</span>
+<!DOCTYPE html> <html lang="pt-BR"> <head> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>zocomputer-dicas — Acessar o Zo Computer via SSH</title> <meta name="description" content="Guia prático e scripts prontos para acessar o Zo Computer via SSH: por que o IP direto não funciona, como expor um serviço TCP (túnel), autorizar a chave e subir o sshd na porta 22."> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"> <style>:root{--bg:#0a0a14;--bg2:#14141f;--card:#1a1a2e;--line:#26263a;--txt:#e8e6e0;--mut:#9a97a8;--amb:#6C67BD;--amb2:#aa85b1;--sky:#697B93;--pro:#cbd5e1;color-scheme:dark}body.light{--bg:#0a0a14;--bg2:#14141f;--card:#ffffff;--line:#e1e3ea;--txt:#1a1a22;--mut:#5b5b68;--amb:#6C67BD;--amb2:#6C67BD;--sky:#697B93;--pro:#b45309;color-scheme:light}body.light .hero .glow{opacity:.5}body.light pre{background:#0e0e14;color:#d6d6e0}body.light pre .c{color:#8a8a98}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.65 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}h1,h2,h3{font-family:Sora,sans-serif;line-height:1.15;margin:0}a{color:var(--amb);text-decoration:none}code,pre{font-family:"JetBrains Mono",monospace}.wrap{max-width:1160px;margin:0 auto;padding:0 22px}.mut{color:var(--mut)}.amb{color:var(--amb)}.chip{display:inline-block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amb);font-weight:600;font-family:Sora}nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(12,12,16,.78);border-bottom:1px solid var(--line)}nav .wrap{display:flex;align-items:center;gap:22px;height:60px}nav .brand{display:flex;align-items:center;gap:8px;font-family:Sora;font-weight:800;letter-spacing:-.02em;color:var(--amb)}nav .brand .emoji{font-size:1.25rem}nav .sep{color:var(--mut);opacity:.45}nav .arckhe{color:var(--sky);font-weight:600;font-size:.88rem;font-family:Sora}nav .arckhe:hover{filter:brightness(1.15)}nav .pro{color:var(--pro);font-weight:600;font-size:.88rem;font-family:Sora}nav .pro:hover{filter:brightness(1.15)}nav .clubpro{display:inline-flex;align-items:center;gap:6px}nav .links{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:.92rem}nav .links a.sec{color:var(--mut)}nav .links a.sec:hover{color:var(--txt)}.tgl{background:var(--bg2);border:1px solid var(--line);color:var(--txt);width:38px;height:38px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem}.tgl:hover{border-color:var(--amb)}.btn{display:inline-block;background:var(--amb);color:#0a0a14;font-weight:600;padding:.6em 1.05em;border-radius:10px;font-family:Sora}.btn.ghost{background:0 0;color:var(--txt);border:1px solid var(--line)}@media(max-width:760px){nav .links a.sec{display:none}}.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}.hero .glow{position:absolute;inset:-40% -20% auto auto;width:70%;height:600px;background:radial-gradient(closest-side,rgba(226,162,59,.22),transparent 70%);pointer-events:none}.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:74px 22px}.hero h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;letter-spacing:-.025em}.hero p.lead{font-size:1.18rem;color:var(--mut);margin:1.1em 0 1.6em;max-width:38ch}.hero .cta{display:flex;gap:12px;flex-wrap:wrap}.hero figure{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px #000}.hero figure img{width:100%;display:block}@media(max-width:780px){.hero .wrap{grid-template-columns:1fr;padding:48px 22px}}section{padding:62px 0;border-bottom:1px solid var(--line)}section h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;letter-spacing:-.02em}section .sub{color:var(--mut);margin:.6em 0 2em;max-width:62ch}.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:repeat(2,1fr)}@media(max-width:820px){.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:540px){.g2,.g3,.g4{grid-template-columns:1fr}}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}.card h3{font-size:1.05rem;margin-bottom:.4em}.card p{color:var(--mut);font-size:.92rem;margin:0}.num{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;border-radius:8px;background:rgba(226,162,59,.14);color:var(--amb);font-family:Sora;font-weight:800;font-size:.9rem;margin-bottom:.7em}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.flow span{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:.45em .9em;font-size:.85rem;font-family:Sora;font-weight:600}.flow .arr{color:var(--amb);border:none;background:0 0;padding:0 .1em}pre{background:#0a0a0e;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-size:.86rem;line-height:1.6;color:#d6d6e0}pre .c{color:#6f6f7c}pre .k{color:var(--amb2)}pre .s{color:#9ece6a}.step{display:grid;grid-template-columns:46px 1fr;gap:16px;margin-bottom:26px}.step .b{width:46px;height:46px;border-radius:12px;background:var(--amb);color:#0a0a14;font-family:Sora;font-weight:800;font-size:1.25rem;display:flex;align-items:center;justify-content:center}.step h3{font-size:1.12rem;margin-bottom:.3em}.step p{color:var(--mut);margin:.2em 0 .7em}table.tbl{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}table.tbl td,table.tbl th{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}table.tbl th{font-family:Sora;color:var(--amb);font-weight:600}table.tbl td code{background:var(--bg2);padding:.1em .4em;border-radius:6px;font-size:.85em}.phase{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}.phase:last-child{border:none}.phase .tag{flex:0 0 130px;font-family:Sora;font-weight:800;color:var(--amb)}.phase .d strong{display:block;margin-bottom:.2em}.phase .d span{color:var(--mut);font-size:.92rem}footer{padding:46px 0;text-align:center;color:var(--mut);font-size:.9rem}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:0 4px}</style> </head> <body> <nav><div class="wrap"> <a class="brand" href="#top"><span class="emoji">🔑</span> zocomputer-dicas</a> <span class="sep">|</span> <span class="clubpro"> <a class="arckhe" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas" target="_blank" rel="noopener">ARCKHÉ AI</a> <span class="sep">-</span> <a class="pro" href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas" target="_blank" rel="noopener">PRO</a> </span> <div class="links"> <a class="sec" href="#oque">O que é</a> <a class="sec" href="#fluxo">Como funciona</a> <a class="sec" href="#pre">Pré-requisitos</a> <a class="sec" href="#guia">Guia de uso</a> <a class="sec" href="#scripts">Scripts</a> <a class="sec" href="#basico">Básico</a> <a class="sec" href="#roadmap">Notas</a> <button class="tgl" id="themeToggle" aria-label="Alternar tema" title="Alternar tema">🌙</button> <a class="btn" href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas" target="_blank" rel="noopener">GitHub</a> </div> </div></nav> <header class="hero" id="top"> <div class="glow"></div> <div class="wrap"> <div> <span class="chip">Ferramentas · SSH · Zo Computer</span> <h1>Acessar o <span class="amb">Zo Computer</span> via SSH</h1> <p class="lead">O IP direto não funciona — e tem um motivo. Este guia mostra o caminho certo (túnel TCP + chave + sshd na porta 22) e traz os scripts prontos.</p> <div class="cta"> <a class="btn" href="#guia">Começar o guia</a> <a class="btn ghost" href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas" target="_blank" rel="noopener">Ver no GitHub</a> </div> </div> <figure><img src="assets/hero.png" alt="Capa do projeto zocomputer-dicas"></figure> </div> </header> <section id="oque"><div class="wrap"> <span class="chip">O que é</span> <h2>Um guia direto + scripts prontos</h2> <p class="sub">O <a href="https://zo.computer" target="_blank" rel="noopener">Zo Computer</a> roda num container e não é alcançável por IP. Este repo documenta como abrir um túnel SSH até ele e usar o Zo como servidor de desenvolvimento remoto — sem tentativa e erro.</p> <div class="grid g3"> <div class="card"><h3>🧭 Explica o "porquê"</h3><p>Por que o IP público (egress) e IPs privados nunca funcionam — com a prova pelos host keys, pra você não perder tempo tentando.</p></div> <div class="card"><h3>🔑 Caminho certo</h3><p>Expor um serviço TCP no app Zo (túnel <code>tsN.zocomputer.io:PORT</code>), autorizar a chave e subir o sshd na porta 22.</p></div> <div class="card"><h3>⚙️ Scripts prontos</h3><p>Cinco scripts copiáveis: autorizar chave, subir sshd, autostart, gravar o atalho <code>ssh zo</code> e conectar.</p></div> </div> </div></section> <section id="fluxo"><div class="wrap"> <span class="chip">Como funciona</span> <h2>Do container ao <code>ssh zo</code></h2> <p class="sub">O Zo não expõe a porta 22 direto. Você sobe o sshd dentro dele, cria um serviço TCP que faz o túnel público, autoriza sua chave — e conecta pelo endereço do túnel.</p> <div class="flow"> <span>Chave na sua máquina</span><span class="arr">→</span> <span>Autorizar chave no Zo</span><span class="arr">→</span> <span>sshd na porta 22</span><span class="arr">→</span> <span>Serviço TCP (túnel)</span><span class="arr">→</span> <span>ssh zo</span> </div> </div></section> <section id="pre"><div class="wrap"> <span class="chip">Pré-requisitos</span> <h2>O que você precisa</h2> <p class="sub">Uma conta no Zo Computer (com acesso ao Terminal e à aba Sites) e uma chave SSH na sua máquina. Nada além disso.</p> <div class="grid g2"> <div class="card"><h3>Chave SSH na sua máquina</h3><p>Se ainda não tiver, gere uma ed25519.</p><pre><span class="c"># gera a chave (se não tiver)</span>
 <span class="k">ssh-keygen</span> -t ed25519 -C <span class="s">"voce@example.com"</span>
 <span class="c"># mostra sua CHAVE PÚBLICA</span>
-<span class="k">cat</span> ~/.ssh/id_ed25519.pub</pre></div>
-    <div class="card"><h3>Acesso ao app Zo</h3><p>Você vai usar o <strong>Terminal</strong> (pra rodar comandos dentro do Zo) e a aba <strong>Sites</strong> (pra criar o serviço TCP que abre o túnel).</p></div>
-  </div>
-</div></section>
-
-<section id="guia"><div class="wrap">
-  <span class="chip">Guia de uso · passo a passo</span>
-  <h2>Conectando ao Zo por SSH</h2>
-  <p class="sub">Os passos 2 e 3 rodam <strong>dentro do Zo</strong> (Terminal do app). Os passos 5 e 6 rodam <strong>na sua máquina</strong>.</p>
-
-  <div class="step"><div class="b">1</div><div>
-    <h3>Tenha uma chave SSH</h3>
-    <p>Na sua máquina, gere (ou reuse) uma chave ed25519 e copie a pública.</p>
-<pre><span class="k">cat</span> ~/.ssh/id_ed25519.pub  <span class="c"># copie esta linha inteira</span></pre>
-  </div></div>
-
-  <div class="step"><div class="b">2</div><div>
-    <h3>Autorize a chave dentro do Zo</h3>
-    <p>No Terminal do app Zo, adicione a sua pública ao <code>authorized_keys</code>. O sshd do Zo só entra com chave (senha desligada).</p>
-<pre><span class="k">mkdir</span> -p ~/.ssh &amp;&amp; <span class="k">chmod</span> 700 ~/.ssh
+<span class="k">cat</span> ~/.ssh/id_ed25519.pub</pre></div> <div class="card"><h3>Acesso ao app Zo</h3><p>Você vai usar o <strong>Terminal</strong> (pra rodar comandos dentro do Zo) e a aba <strong>Sites</strong> (pra criar o serviço TCP que abre o túnel).</p></div> </div> </div></section> <section id="guia"><div class="wrap"> <span class="chip">Guia de uso · passo a passo</span> <h2>Conectando ao Zo por SSH</h2> <p class="sub">Os passos 2 e 3 rodam <strong>dentro do Zo</strong> (Terminal do app). Os passos 5 e 6 rodam <strong>na sua máquina</strong>.</p> <div class="step"><div class="b">1</div><div> <h3>Tenha uma chave SSH</h3> <p>Na sua máquina, gere (ou reuse) uma chave ed25519 e copie a pública.</p> <pre><span class="k">cat</span> ~/.ssh/id_ed25519.pub  <span class="c"># copie esta linha inteira</span></pre> </div></div> <div class="step"><div class="b">2</div><div> <h3>Autorize a chave dentro do Zo</h3> <p>No Terminal do app Zo, adicione a sua pública ao <code>authorized_keys</code>. O sshd do Zo só entra com chave (senha desligada).</p> <pre><span class="k">mkdir</span> -p ~/.ssh &amp;&amp; <span class="k">chmod</span> 700 ~/.ssh
 <span class="k">echo</span> <span class="s">'ssh-ed25519 SUA_CHAVE_PUBLICA voce@example.com'</span> &gt;&gt; ~/.ssh/authorized_keys
-<span class="k">chmod</span> 600 ~/.ssh/authorized_keys</pre>
-  </div></div>
-
-  <div class="step"><div class="b">3</div><div>
-    <h3>Suba o sshd na porta 22 (dentro do Zo)</h3>
-    <p>O container não sobe o sshd sozinho. Sem isso o túnel conecta mas cai sem banner (<code>kex_exchange_identification: Connection closed</code>).</p>
-<pre><span class="k">sudo</span> mkdir -p /run/sshd; <span class="k">sudo</span> service ssh start; <span class="k">sleep</span> 1
-<span class="k">grep</span> -q <span class="s">':0016 '</span> /proc/net/tcp &amp;&amp; <span class="k">echo</span> <span class="s">"22 ESCUTANDO"</span> || <span class="k">echo</span> <span class="s">"22 VAZIA"</span></pre>
-  </div></div>
-
-  <div class="step"><div class="b">4</div><div>
-    <h3>Crie o serviço TCP no app Zo (o túnel)</h3>
-    <p>Na aba <strong>Sites → New Service</strong>: <strong>Public</strong>, Label <code>ssh</code>, Type <strong>TCP</strong>, Local port <code>22</code>, Entrypoint <code>sleep infinity</code> (obrigatório pra liberar o botão Create), Working directory vazio. Ele devolve um endereço <code>tsN.zocomputer.io:PORT</code> — é esse o endereço de conexão.</p>
-  </div></div>
-
-  <div class="step"><div class="b">5</div><div>
-    <h3>Conecte da sua máquina</h3>
-    <p>Use o host e a porta que o serviço TCP mostrou. O workspace fica em <code>/home/workspace</code>.</p>
-<pre><span class="k">ssh</span> -i ~/.ssh/id_ed25519 -p PORT root@tsN.zocomputer.io</pre>
-  </div></div>
-
-  <div class="step"><div class="b">6</div><div>
-    <h3>(Opcional) Atalho <code>ssh zo</code></h3>
-    <p>Grave o bloco no seu <code>~/.ssh/config</code> (ou use o script <code>zo-ssh-config.sh</code>).</p>
-<pre><span class="c"># ~/.ssh/config</span>
+<span class="k">chmod</span> 600 ~/.ssh/authorized_keys</pre> </div></div> <div class="step"><div class="b">3</div><div> <h3>Suba o sshd na porta 22 (dentro do Zo)</h3> <p>O container não sobe o sshd sozinho. Sem isso o túnel conecta mas cai sem banner (<code>kex_exchange_identification: Connection closed</code>).</p> <pre><span class="k">sudo</span> mkdir -p /run/sshd; <span class="k">sudo</span> service ssh start; <span class="k">sleep</span> 1
+<span class="k">grep</span> -q <span class="s">':0016 '</span> /proc/net/tcp &amp;&amp; <span class="k">echo</span> <span class="s">"22 ESCUTANDO"</span> || <span class="k">echo</span> <span class="s">"22 VAZIA"</span></pre> </div></div> <div class="step"><div class="b">4</div><div> <h3>Crie o serviço TCP no app Zo (o túnel)</h3> <p>Na aba <strong>Sites → New Service</strong>: <strong>Public</strong>, Label <code>ssh</code>, Type <strong>TCP</strong>, Local port <code>22</code>, Entrypoint <code>sleep infinity</code> (obrigatório pra liberar o botão Create), Working directory vazio. Ele devolve um endereço <code>tsN.zocomputer.io:PORT</code> — é esse o endereço de conexão.</p> </div></div> <div class="step"><div class="b">5</div><div> <h3>Conecte da sua máquina</h3> <p>Use o host e a porta que o serviço TCP mostrou. O workspace fica em <code>/home/workspace</code>.</p> <pre><span class="k">ssh</span> -i ~/.ssh/id_ed25519 -p PORT root@tsN.zocomputer.io</pre> </div></div> <div class="step"><div class="b">6</div><div> <h3>(Opcional) Atalho <code>ssh zo</code></h3> <p>Grave o bloco no seu <code>~/.ssh/config</code> (ou use o script <code>zo-ssh-config.sh</code>).</p> <pre><span class="c"># ~/.ssh/config</span>
 <span class="k">Host</span> zo
    HostName tsN.zocomputer.io
    Port PORT
@@ -215,114 +12,31 @@
    ServerAliveInterval 30
    IdentityFile ~/.ssh/id_ed25519
    IdentitiesOnly yes
-<span class="c"># depois: ssh zo</span></pre>
-  </div></div>
-</div></section>
-
-<section id="scripts"><div class="wrap">
-  <span class="chip">Scripts</span>
-  <h2>Os 5 scripts do repo</h2>
-  <p class="sub">Todos aceitam <code>-h</code>/sem-args e explicam o uso. Ficam em <code>scripts/</code> no repositório.</p>
-  <table class="tbl">
-    <thead><tr><th>Script</th><th>Onde roda</th><th>O que faz</th></tr></thead>
-    <tbody>
-      <tr><td><code>zo-add-key.sh</code></td><td>dentro do Zo</td><td>Autoriza uma chave pública no <code>authorized_keys</code></td></tr>
-      <tr><td><code>zo-sshd-up.sh</code></td><td>dentro do Zo</td><td>Sobe o sshd na porta 22 e confirma que está escutando</td></tr>
-      <tr><td><code>zo-sshd-autostart.sh</code></td><td>dentro do Zo</td><td>Deixa o sshd subindo automático (best-effort)</td></tr>
-      <tr><td><code>zo-ssh-config.sh</code></td><td>sua máquina</td><td>Grava o atalho <code>Host zo</code> no seu <code>~/.ssh/config</code></td></tr>
-      <tr><td><code>zo-connect.sh</code></td><td>sua máquina</td><td>Conecta via túnel (<code>HOST PORT</code> por argumento ou env)</td></tr>
-    </tbody>
-  </table>
-</div></section>
-
-<section id="basico"><div class="wrap">
-  <span class="chip">Básico para leigos</span>
-  <h2>Nunca mexeu com SSH? Comece aqui</h2>
-  <p class="sub">Regra de ouro: <strong>sempre saiba em qual máquina você está</strong> — o mesmo comando dá respostas diferentes na sua máquina e dentro do Zo.</p>
-
-  <div class="grid g2">
-    <div class="card"><h3>🧍 Onde estou? Quem sou?</h3><p>Descobre usuário, máquina e pasta atual. No Zo o seu conteúdo fica em <code>/home/workspace</code>.</p><pre><span class="k">whoami</span>    <span class="c"># seu usuário (no Zo: root)</span>
+<span class="c"># depois: ssh zo</span></pre> </div></div> </div></section> <section id="scripts"><div class="wrap"> <span class="chip">Scripts</span> <h2>Os 5 scripts do repo</h2> <p class="sub">Todos aceitam <code>-h</code>/sem-args e explicam o uso. Ficam em <code>scripts/</code> no repositório.</p> <table class="tbl"> <thead><tr><th>Script</th><th>Onde roda</th><th>O que faz</th></tr></thead> <tbody> <tr><td><code>zo-add-key.sh</code></td><td>dentro do Zo</td><td>Autoriza uma chave pública no <code>authorized_keys</code></td></tr> <tr><td><code>zo-sshd-up.sh</code></td><td>dentro do Zo</td><td>Sobe o sshd na porta 22 e confirma que está escutando</td></tr> <tr><td><code>zo-sshd-autostart.sh</code></td><td>dentro do Zo</td><td>Deixa o sshd subindo automático (best-effort)</td></tr> <tr><td><code>zo-ssh-config.sh</code></td><td>sua máquina</td><td>Grava o atalho <code>Host zo</code> no seu <code>~/.ssh/config</code></td></tr> <tr><td><code>zo-connect.sh</code></td><td>sua máquina</td><td>Conecta via túnel (<code>HOST PORT</code> por argumento ou env)</td></tr> </tbody> </table> </div></section> <section id="basico"><div class="wrap"> <span class="chip">Básico para leigos</span> <h2>Nunca mexeu com SSH? Comece aqui</h2> <p class="sub">Regra de ouro: <strong>sempre saiba em qual máquina você está</strong> — o mesmo comando dá respostas diferentes na sua máquina e dentro do Zo.</p> <div class="grid g2"> <div class="card"><h3>🧍 Onde estou? Quem sou?</h3><p>Descobre usuário, máquina e pasta atual. No Zo o seu conteúdo fica em <code>/home/workspace</code>.</p><pre><span class="k">whoami</span>    <span class="c"># seu usuário (no Zo: root)</span>
 <span class="k">hostname</span>  <span class="c"># nome da máquina</span>
 <span class="k">pwd</span>       <span class="c"># pasta atual</span>
-<span class="k">exit</span>      <span class="c"># sai do SSH (ou Ctrl+D)</span></pre></div>
-
-    <div class="card"><h3>🌐 Qual é o meu IP?</h3><p>São dois IPs diferentes — confundir é o erro nº 1. <strong>No Zo nenhum dos dois serve pra conectar</strong>: use o túnel <code>tsN.zocomputer.io:PORT</code>.</p><pre><span class="c"># interno (rede da máquina)</span>
+<span class="k">exit</span>      <span class="c"># sai do SSH (ou Ctrl+D)</span></pre></div> <div class="card"><h3>🌐 Qual é o meu IP?</h3><p>São dois IPs diferentes — confundir é o erro nº 1. <strong>No Zo nenhum dos dois serve pra conectar</strong>: use o túnel <code>tsN.zocomputer.io:PORT</code>.</p><pre><span class="c"># interno (rede da máquina)</span>
 <span class="k">hostname</span> -I
 <span class="c"># público de saída (como a internet te vê)</span>
-<span class="k">curl</span> -s <span class="s">ifconfig.me</span>; <span class="k">echo</span></pre></div>
-
-    <div class="card"><h3>🔒 Usuário e senha</h3><p>Troca a senha do usuário. <strong>No Zo isso não ajuda a entrar por SSH</strong>: login por senha está desligado (<code>PasswordAuthentication no</code>) — só entra com chave. Serve pro <code>sudo</code>.</p><pre><span class="k">passwd</span>              <span class="c"># troca a sua senha</span>
-<span class="k">sudo</span> passwd root    <span class="c"># troca a do root</span></pre></div>
-
-    <div class="card"><h3>🔑 Ver suas chaves</h3><p>A <strong>privada</strong> nunca sai da sua máquina; a <strong>pública</strong> (<code>.pub</code>) é a que você cola no servidor.</p><pre><span class="k">ls</span> -l ~/.ssh/                <span class="c"># quais chaves você tem</span>
+<span class="k">curl</span> -s <span class="s">ifconfig.me</span>; <span class="k">echo</span></pre></div> <div class="card"><h3>🔒 Usuário e senha</h3><p>Troca a senha do usuário. <strong>No Zo isso não ajuda a entrar por SSH</strong>: login por senha está desligado (<code>PasswordAuthentication no</code>) — só entra com chave. Serve pro <code>sudo</code>.</p><pre><span class="k">passwd</span>              <span class="c"># troca a sua senha</span>
+<span class="k">sudo</span> passwd root    <span class="c"># troca a do root</span></pre></div> <div class="card"><h3>🔑 Ver suas chaves</h3><p>A <strong>privada</strong> nunca sai da sua máquina; a <strong>pública</strong> (<code>.pub</code>) é a que você cola no servidor.</p><pre><span class="k">ls</span> -l ~/.ssh/                <span class="c"># quais chaves você tem</span>
 <span class="k">cat</span> ~/.ssh/id_ed25519.pub    <span class="c"># a PÚBLICA (copiar esta)</span>
-<span class="k">ssh-keygen</span> -lf ~/.ssh/id_ed25519.pub  <span class="c"># fingerprint</span></pre></div>
-  </div>
-
-  <h3 style="margin:34px 0 10px">Chave privada vs pública</h3>
-  <table class="tbl">
-    <thead><tr><th>Arquivo</th><th>O que é</th><th>Pode compartilhar?</th></tr></thead>
-    <tbody>
-      <tr><td><code>id_ed25519</code></td><td>chave <strong>privada</strong></td><td><strong>NUNCA</strong> — é a sua senha, na prática</td></tr>
-      <tr><td><code>id_ed25519.pub</code></td><td>chave <strong>pública</strong></td><td>Sim — é o que você cola no servidor</td></tr>
-    </tbody>
-  </table>
-
-  <div class="grid g2" style="margin-top:26px">
-    <div class="card"><h3>➕ Criar e autorizar chave</h3><p>Crie na <em>sua</em> máquina; autorize no <em>servidor</em>. Use <code>&gt;&gt;</code> (adiciona) — com <code>&gt;</code> você apaga as chaves que já estavam lá. Cada chave é <strong>uma linha só</strong>.</p><pre><span class="c"># na SUA máquina</span>
+<span class="k">ssh-keygen</span> -lf ~/.ssh/id_ed25519.pub  <span class="c"># fingerprint</span></pre></div> </div> <h3 style="margin:34px 0 10px">Chave privada vs pública</h3> <table class="tbl"> <thead><tr><th>Arquivo</th><th>O que é</th><th>Pode compartilhar?</th></tr></thead> <tbody> <tr><td><code>id_ed25519</code></td><td>chave <strong>privada</strong></td><td><strong>NUNCA</strong> — é a sua senha, na prática</td></tr> <tr><td><code>id_ed25519.pub</code></td><td>chave <strong>pública</strong></td><td>Sim — é o que você cola no servidor</td></tr> </tbody> </table> <div class="grid g2" style="margin-top:26px"> <div class="card"><h3>➕ Criar e autorizar chave</h3><p>Crie na <em>sua</em> máquina; autorize no <em>servidor</em>. Use <code>&gt;&gt;</code> (adiciona) — com <code>&gt;</code> você apaga as chaves que já estavam lá. Cada chave é <strong>uma linha só</strong>.</p><pre><span class="c"># na SUA máquina</span>
 <span class="k">ssh-keygen</span> -t ed25519 -C <span class="s">"voce@example.com"</span>
 
 <span class="c"># no SERVIDOR</span>
 <span class="k">mkdir</span> -p ~/.ssh &amp;&amp; <span class="k">chmod</span> 700 ~/.ssh
 <span class="k">echo</span> <span class="s">'ssh-ed25519 AAAA... voce@example.com'</span> &gt;&gt; ~/.ssh/authorized_keys
-<span class="k">chmod</span> 600 ~/.ssh/authorized_keys</pre></div>
-
-    <div class="card"><h3>🔄 Trocar / remover chave</h3><p>Autorize a nova, <strong>teste que entra</strong>, e só então apague a linha da antiga — nunca na ordem inversa, ou você se tranca fora.</p><pre><span class="c"># no SERVIDOR: apague a linha da chave antiga</span>
+<span class="k">chmod</span> 600 ~/.ssh/authorized_keys</pre></div> <div class="card"><h3>🔄 Trocar / remover chave</h3><p>Autorize a nova, <strong>teste que entra</strong>, e só então apague a linha da antiga — nunca na ordem inversa, ou você se tranca fora.</p><pre><span class="c"># no SERVIDOR: apague a linha da chave antiga</span>
 <span class="k">nano</span> ~/.ssh/authorized_keys
-<span class="c"># salvar: Ctrl+X, Y, Enter</span></pre></div>
-
-    <div class="card"><h3>🛡️ Permissões</h3><p>A causa mais comum de "não entra": o SSH <strong>ignora</strong> arquivos abertos demais. Os números certos:</p><pre><span class="k">chmod</span> 700 ~/.ssh
+<span class="c"># salvar: Ctrl+X, Y, Enter</span></pre></div> <div class="card"><h3>🛡️ Permissões</h3><p>A causa mais comum de "não entra": o SSH <strong>ignora</strong> arquivos abertos demais. Os números certos:</p><pre><span class="k">chmod</span> 700 ~/.ssh
 <span class="k">chmod</span> 600 ~/.ssh/authorized_keys
 <span class="k">chmod</span> 600 ~/.ssh/id_ed25519       <span class="c"># privada</span>
-<span class="k">chmod</span> 644 ~/.ssh/id_ed25519.pub   <span class="c"># pública</span></pre></div>
-
-    <div class="card"><h3>📦 Dia a dia</h3><p>Conectar, rodar um comando só, e copiar arquivos nos dois sentidos.</p><pre><span class="k">ssh</span> zo                          <span class="c"># conecta</span>
+<span class="k">chmod</span> 644 ~/.ssh/id_ed25519.pub   <span class="c"># pública</span></pre></div> <div class="card"><h3>📦 Dia a dia</h3><p>Conectar, rodar um comando só, e copiar arquivos nos dois sentidos.</p><pre><span class="k">ssh</span> zo                          <span class="c"># conecta</span>
 <span class="k">ssh</span> -v zo                       <span class="c"># mostra o porquê (depurar)</span>
 <span class="k">ssh</span> zo <span class="s">'ls /home/workspace'</span>     <span class="c"># um comando e volta</span>
 <span class="k">scp</span> arquivo.txt zo:/home/workspace/  <span class="c"># envia</span>
-<span class="k">scp</span> zo:/home/workspace/log.txt .    <span class="c"># baixa</span></pre></div>
-  </div>
-
-  <h3 style="margin:34px 0 10px">Segurança em 4 regras</h3>
-  <div class="grid g4">
-    <div class="card"><h3>1️⃣ Privada nunca sai</h3><p>Jamais envie ou cole a chave privada (<code>id_ed25519</code>, sem <code>.pub</code>) em lugar nenhum.</p></div>
-    <div class="card"><h3>2️⃣ Fora do git</h3><p>Não versione chaves. O <code>.gitignore</code> deste repo já bloqueia <code>id_*</code>.</p></div>
-    <div class="card"><h3>3️⃣ Chave &gt; senha</h3><p>Senha em servidor exposto é frágil — prefira chave e desligue senha, como o Zo faz.</p></div>
-    <div class="card"><h3>4️⃣ Use passphrase</h3><p>Chave com passphrase é mais segura; use <code>ssh-agent</code> pra não digitar toda hora.</p></div>
-  </div>
-</div></section>
-
-<section id="roadmap"><div class="wrap">
-  <span class="chip">Notas · pegadinhas</span>
-  <h2>O que saber antes</h2>
-  <p class="sub">Detalhes que evitam perder o acesso ou perseguir o problema errado.</p>
-  <div class="phase"><div class="tag">Não persiste</div><div class="d"><strong>O sshd da porta 22 não sobe no boot</strong><span>Se o container reiniciar, a porta 22 fica vazia até rodar <code>zo-sshd-up.sh</code> de novo. <code>zo-sshd-autostart.sh</code> mitiga, mas containers efêmeros podem ignorar.</span></div></div>
-  <div class="phase"><div class="tag">Túnel muda</div><div class="d"><strong>Host/porta podem mudar</strong><span>Se o serviço TCP for recriado, o Zo pode dar outra porta — atualize <code>HostName</code>/<code>Port</code> no <code>~/.ssh/config</code>.</span></div></div>
-  <div class="phase"><div class="tag">IP direto</div><div class="d"><strong>IP público/privado não serve</strong><span>O IP de saída é um egress/NAT compartilhado (host key não bate); IPs privados não têm rota. Use sempre o túnel <code>tsN.zocomputer.io:PORT</code>.</span></div></div>
-  <div class="phase"><div class="tag">Segurança</div><div class="d"><strong>Serviço Public, mas só com chave</strong><span>O endereço é alcançável por qualquer um, mas senha está desligada e só a sua chave entra. Dá pra trocar pra Private no app Zo se quiser fechar mais.</span></div></div>
-</div></section>
-
-<footer>
-  <div class="wrap">
-    <div class="pill">SSH</div><div class="pill">Bash</div><div class="pill">Zo Computer</div><div class="pill">GitHub Pages</div>
-    <p style="margin-top:18px">zocomputer-dicas · guia de referência (Zo é serviço de terceiros; detalhes podem mudar) ·
-      <a href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas">github.com/linnoff88-dev/arckhe-zocomputer-dicas</a> ·
-      <a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas">ARCKHÉ AI</a></p>
-  </div>
-</footer>
-
-<script>
-  (function(){
+<span class="k">scp</span> zo:/home/workspace/log.txt .    <span class="c"># baixa</span></pre></div> </div> <h3 style="margin:34px 0 10px">Segurança em 4 regras</h3> <div class="grid g4"> <div class="card"><h3>1️⃣ Privada nunca sai</h3><p>Jamais envie ou cole a chave privada (<code>id_ed25519</code>, sem <code>.pub</code>) em lugar nenhum.</p></div> <div class="card"><h3>2️⃣ Fora do git</h3><p>Não versione chaves. O <code>.gitignore</code> deste repo já bloqueia <code>id_*</code>.</p></div> <div class="card"><h3>3️⃣ Chave &gt; senha</h3><p>Senha em servidor exposto é frágil — prefira chave e desligue senha, como o Zo faz.</p></div> <div class="card"><h3>4️⃣ Use passphrase</h3><p>Chave com passphrase é mais segura; use <code>ssh-agent</code> pra não digitar toda hora.</p></div> </div> </div></section> <section id="roadmap"><div class="wrap"> <span class="chip">Notas · pegadinhas</span> <h2>O que saber antes</h2> <p class="sub">Detalhes que evitam perder o acesso ou perseguir o problema errado.</p> <div class="phase"><div class="tag">Não persiste</div><div class="d"><strong>O sshd da porta 22 não sobe no boot</strong><span>Se o container reiniciar, a porta 22 fica vazia até rodar <code>zo-sshd-up.sh</code> de novo. <code>zo-sshd-autostart.sh</code> mitiga, mas containers efêmeros podem ignorar.</span></div></div> <div class="phase"><div class="tag">Túnel muda</div><div class="d"><strong>Host/porta podem mudar</strong><span>Se o serviço TCP for recriado, o Zo pode dar outra porta — atualize <code>HostName</code>/<code>Port</code> no <code>~/.ssh/config</code>.</span></div></div> <div class="phase"><div class="tag">IP direto</div><div class="d"><strong>IP público/privado não serve</strong><span>O IP de saída é um egress/NAT compartilhado (host key não bate); IPs privados não têm rota. Use sempre o túnel <code>tsN.zocomputer.io:PORT</code>.</span></div></div> <div class="phase"><div class="tag">Segurança</div><div class="d"><strong>Serviço Public, mas só com chave</strong><span>O endereço é alcançável por qualquer um, mas senha está desligada e só a sua chave entra. Dá pra trocar pra Private no app Zo se quiser fechar mais.</span></div></div> </div></section> <footer> <div class="wrap"> <div class="pill">SSH</div><div class="pill">Bash</div><div class="pill">Zo Computer</div><div class="pill">GitHub Pages</div> <p style="margin-top:18px">zocomputer-dicas · guia de referência (Zo é serviço de terceiros; detalhes podem mudar) · <a href="https://github.com/linnoff88-dev/arckhe-zocomputer-dicas">github.com/linnoff88-dev/arckhe-zocomputer-dicas</a> · <a href="https://linnoff88-dev.github.io/arckhe-zocomputer-dicas">ARCKHÉ AI</a></p> </div> </footer> <script> (function(){
     var KEY='zocomputer-dicas-theme';
     var b=document.body, t=document.getElementById('themeToggle');
     if(localStorage.getItem(KEY)==='light'){ b.classList.add('light'); t.textContent='☀️'; }
@@ -331,7 +45,4 @@
       t.textContent=light?'☀️':'🌙';
       localStorage.setItem(KEY, light?'light':'dark');
     });
-  })();
-</script>
-</body>
-</html>
+  })(); </script> </body> </html> 
