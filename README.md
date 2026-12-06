@@ -1,4 +1,4 @@
-[![arckhe-zocomputer-dicas — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/)
+[![arckhe-zocomputer-dicas — ARCKHÉ AI](capa/capa.png)](https://linnoff88-dev.github.io/arckhe-zocomputer-dicas/guia/)
 
 # zocomputer-dicas
 
